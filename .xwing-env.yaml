@@ -1,0 +1,25 @@
+project: chia-plotter-scripts
+profiles: [local]
+commands:
+  # The health-check tests require a legacy Python dependency set.
+  verify:
+    argv:
+      - bash
+      - -eo
+      - pipefail
+      - -c
+      - |-
+        git ls-files -z -- '*.sh' | xargs -r -0 -n 1 bash -n --
+        git ls-files -z -- '*.py' | xargs -r -0 python3 -c '
+        import ast
+        import sys
+        from pathlib import Path
+
+        for path in sys.argv[1:]:
+            ast.parse(Path(path).read_bytes(), filename=path)
+        '
+    description: Check tracked shell and Python syntax without running scripts
+landing:
+  branch: master
+  verify: verify
+  push: true
